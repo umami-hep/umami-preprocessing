@@ -49,6 +49,13 @@ def test_truncate_shapes():
         vc.truncate_shapes({"jets": (4,), "hits": (4, 2)})
 
 
+def test_truncate_shapes_skips_other_groups():
+    vc = VariableConfig(get_variables(), max_constituents={"hits": 3})
+    # groups that are not written, or that have no constituent dimension, are left alone
+    assert vc.truncate_shapes({"jets": (4,)}) == {"jets": (4,)}
+    assert vc.truncate_shapes({"jets": (4,), "hits": (4,)}) == {"jets": (4,), "hits": (4,)}
+
+
 def test_max_constituents_kept_by_add_global_vars():
     vc = VariableConfig(get_variables(), max_constituents={"hits": 3})
     assert vc.add_global_vars(["mass"]).max_constituents == {"hits": 3}
