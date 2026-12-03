@@ -2,6 +2,7 @@
 
 ### [Latest]
 
+- Add `max_constituents` option to cut the number of constituents stored per object [#176](https://github.com/umami-hep/umami-preprocessing/pull/176)
 - Update `atlas-ftag-tools` and `puma`, and rename `flavour_label` to `class_label` (breaking change) [#175](https://github.com/umami-hep/umami-preprocessing/pull/175)
 
 ### [v0.3.4](https://github.com/umami-hep/umami-preprocessing/releases/tag/v0.3.4) (12.11.2026)
