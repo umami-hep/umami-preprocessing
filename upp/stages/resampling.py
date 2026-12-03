@@ -222,6 +222,9 @@ class Resampling:
         """
         # Loop through input file
         for batch in stream:
+            # Keep only the first max_constituents constituents (no-op if not configured)
+            batch = self.variables.truncate(batch)
+
             # Loop over the different components
             for component in components:
                 # If a selected component is given, skip all components that are not selected

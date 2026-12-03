@@ -292,16 +292,24 @@ class PreprocessingConfig:
 
         self.components = Components.from_config(self)
 
-        # get track selectors
+        # get track selectors and the cut on the number of constituents
         vc = self.config["variables"]
         selectors = {}
+        max_constituents = {}
         for name, groups in vc.items():
             if selection := groups.get("selection", None):
                 selectors[name] = TrackSelector(Cuts.from_list(selection))
+            if (n_max := groups.get("max_constituents", None)) is not None:
+                max_constituents[name] = n_max
+                log.info(f"Keeping only the first {n_max} constituents per object for '{name}'")
 
         # configure variables
         self.variables = VariableConfig(
-            self.config["variables"], self.global_name, self.is_test, selectors
+            self.config["variables"],
+            self.global_name,
+            self.is_test,
+            selectors,
+            max_constituents,
         )
         if self.sampl_cfg is not None and self.sampl_cfg.variables:
             self.variables = self.variables.add_global_vars(
