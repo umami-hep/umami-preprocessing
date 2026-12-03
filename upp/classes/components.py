@@ -113,7 +113,9 @@ class Component:
         """
         dtypes = self.reader.dtypes(variables.combined())
         # num_global_objects == -1 ("write all") -> 0 leading dim so the writer grows dynamically
-        shapes = self.reader.shapes(max(self.num_global_objects, 0), variables.keys())
+        shapes = variables.truncate_shapes(
+            self.reader.shapes(max(self.num_global_objects, 0), variables.keys())
+        )
         self.writer = H5Writer(self.out_path, dtypes, shapes, global_objects_name=global_name)
         log.debug(f"Setup component writer at: {self.out_path}")
 

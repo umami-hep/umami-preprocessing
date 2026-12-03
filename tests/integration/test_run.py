@@ -8,6 +8,7 @@ from pathlib import Path
 import h5py
 import numpy as np
 import pytest
+import yaml
 from ftag import get_mock_file
 
 from upp.main import main
@@ -143,6 +144,36 @@ class TestClass:
             jets = f["jets"][:]
             assert f.attrs["resampling_method"] == "none"
         assert len(jets) == 1_000 + 2_000 + 3_000
+
+    def test_run_max_constituents(self):
+        config = str(Path(this_dir / "fixtures/test_config_max_constituents.yaml"))
+        for split in ["train", "test"]:
+            main(["--config", config, "--no-plot", "--split", split])
+
+        ws = Path("tmp/upp-tests/integration/temp_workspace")
+        with h5py.File(ws / "ntuples/data1.h5", "r") as f:
+            num_in = f["tracks"].shape[1]
+        assert num_in > 10
+
+        # train: component files and merged output are cut to the first 10 tracks
+        with h5py.File(ws / "components/train/lowpt_ttbar_bjets.h5", "r") as f:
+            assert f["tracks"].shape[1:] == (10,)
+        with h5py.File(ws / "test_out/pp_output_train.h5", "r") as f:
+            assert f["tracks"].shape == (len(f["jets"]), 10)
+
+        # test: all variables are kept, but the cut is still applied
+        with h5py.File(ws / "test_out/pp_output_test_ttbar.h5", "r") as f:
+            assert f["tracks"].shape == (len(f["jets"]), 10)
+
+    def test_run_max_constituents_too_many(self):
+        config = yaml.safe_load(
+            Path(this_dir / "fixtures/test_config_max_constituents.yaml").read_text()
+        )
+        config["variables"]["tracks"]["max_constituents"] = 10_000
+        path = Path("tmp/upp-tests/integration/temp_workspace/too_many.yaml")
+        path.write_text(yaml.dump(config))
+        with pytest.raises(ValueError, match="max_constituents=10000"):
+            main(["--config", str(path), "--no-plot", "--split", "train"])
 
     def test_run_track_selector(self):
         args = [

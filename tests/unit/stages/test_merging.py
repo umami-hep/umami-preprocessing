@@ -97,6 +97,8 @@ def _minimal_merging(monkeypatch, jets_per_file=10, flavours=None) -> merging_mo
         selectors={},
         combined=lambda: {"jets": None},
         keys=lambda: ["jets"],
+        truncate=lambda batch: batch,
+        truncate_shapes=lambda shapes: shapes,
     )
 
     # Setup cfg & components
@@ -343,6 +345,8 @@ def _mk_merge_for_path(monkeypatch, out_path: Path, jets_per_file=5, flavours=No
         selectors={},  # keep selectors empty for simplicity
         combined=lambda: {"jets": None},
         keys=lambda: ["jets"],
+        truncate=lambda batch: batch,
+        truncate_shapes=lambda shapes: shapes,
     )
     cfg = SimpleNamespace(
         components=SimpleNamespace(flavours=flavours or [Flavours["bjets"]]),
@@ -699,6 +703,8 @@ def test_run_groupby_sample_calls_write_components(monkeypatch, tmp_path):
         selectors={},
         combined=lambda: {"jets": None},
         keys=lambda: ["jets"],
+        truncate=lambda batch: batch,
+        truncate_shapes=lambda shapes: shapes,
     )
 
     class FakeComponents:

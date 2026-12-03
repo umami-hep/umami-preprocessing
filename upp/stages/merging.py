@@ -406,7 +406,9 @@ class Merging:
             for component in components:
                 try:
                     # shallow copy because we will add a field
-                    batch = copy(next(component.stream))
+                    # the cut on the number of constituents is a no-op if the
+                    # component files were already written with it
+                    batch = self.variables.truncate(copy(next(component.stream)))
                     batch[self.global_name] = self.add_global_object_label(
                         global_objects=batch[self.global_name], component=component
                     )
@@ -559,8 +561,8 @@ class Merging:
 
         # Cache dtype / base shapes once (re-used for every new file)
         self.dtypes = components[0].reader.dtypes(self.variables.combined())
-        self.base_shapes = components[0].reader.shapes(
-            components.num_global_objects, self.variables.keys()
+        self.base_shapes = self.variables.truncate_shapes(
+            components[0].reader.shapes(components.num_global_objects, self.variables.keys())
         )
 
         # Bookkeeping shared with write_chunk

@@ -318,6 +318,31 @@ To do this, include a `selection` key in the variable config block under the tra
       - [d0, ">", 0.1]
 ```
 
+### Maximum number of constituents
+
+You can cut on the number of constituents (tracks, hits, ...) that are stored per global object.
+To do this, include a `max_constituents` key in the variable config block of the constituent group, for example:
+
+```
+  hits:
+    inputs:
+      - j
+      - a
+      - b
+    max_constituents: 500
+```
+
+Only the first `max_constituents` entries of each object are kept, in the order in which they are stored in the input files.
+The output dataset then has the shape `(num_objects, max_constituents)` instead of the shape of the input.
+This is different from `selection`, which only masks constituents and leaves the shape unchanged.
+
+The cut is only meaningful if the constituents are sorted in the input files.
+For example, the TDD hit dumper sorts the hits by `dphi` to the jet axis before applying its own `maxHits` cut, so keeping the first `N` hits here gives the same hits as a dump with `maxHits: N`.
+Requesting more constituents than are stored in the input files is an error.
+
+The cut is applied when the component files are written (resampling stage), and again as a no-op in the merging stage.
+It is not applied by the reweighting workflow.
+
 ### Variable transformations
 
 The optional `transform:` block renames variables and remaps values while the input files are
